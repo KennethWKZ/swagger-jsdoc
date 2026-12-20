@@ -1,6 +1,30 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as utils from '../src/utils.js';
 
 describe('Utilities module', () => {
+  describe('convertGlobPaths', () => {
+    it("sorts each pattern's matches and keeps the patterns in the caller's order", () => {
+      const root = mkdtempSync(join(tmpdir(), 'swagger-jsdoc-glob-'));
+      try {
+        mkdirSync(join(root, 'routes/a'), { recursive: true });
+        mkdirSync(join(root, 'models'), { recursive: true });
+        for (const file of ['routes/z.js', 'routes/a/b.js', 'routes/m.js', 'models/y.js', 'models/c.js']) {
+          writeFileSync(join(root, file), '');
+        }
+
+        const paths = utils.convertGlobPaths([`${root}/routes/**/*.js`, `${root}/models/*.js`]);
+
+        expect(paths).toEqual(
+          ['routes/a/b.js', 'routes/m.js', 'routes/z.js', 'models/c.js', 'models/y.js'].map((file) => join(root, file))
+        );
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    });
+  });
+
   describe('hasEmptyProperty', () => {
     it('identifies object with an empty object or array as property', () => {
       const invalidA = { foo: {} };

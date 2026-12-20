@@ -72,7 +72,11 @@ const mergeWith = (target, source, customizer) => {
  * @return {array} Array of fully-qualified paths
  */
 function convertGlobPaths(globs) {
-  return globs.map((globString) => glob.sync(globString)).reduce((previous, current) => previous.concat(current), []);
+  // glob returns matches in file system walk order, which differs between operating systems and glob versions;
+  // sorting each pattern's matches keeps the generated spec the same everywhere, and the patterns keep the caller's order.
+  return globs
+    .map((globString) => glob.sync(globString).sort())
+    .reduce((previous, current) => previous.concat(current), []);
 }
 
 /**
