@@ -2,7 +2,7 @@
   "name": "@kennethwkz/swagger-jsdoc",
   "description": "Generates swagger doc based on JSDoc",
   "private": false,
-  "version": "9.0.1",
+  "version": "9.0.2",
   "engines": {
     "node": ">=24"
   },
