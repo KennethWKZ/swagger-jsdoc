@@ -8,6 +8,10 @@ updates:
     commit-message:
       prefix: 'fix: '
       prefix-development: 'fix(dev-deps): '
+    ignore:
+      # The package supports node 24 and later, so its node types stay on 24.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
