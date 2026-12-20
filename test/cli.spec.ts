@@ -1,10 +1,14 @@
-import { statSync, unlinkSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { promisify } from 'util';
 import { exec } from 'child_process';
 
 const sh = promisify(exec);
 const dir = process.env.PWD;
 const bin = `${dir}/bin/swagger-jsdoc.js`;
+// Outputs of the example specs go here, so a test run never rewrites the tracked examples.
+const out = mkdtempSync(join(tmpdir(), 'swagger-jsdoc-cli-'));
 
 describe('CLI module', () => {
   it('help menu is default fallback when no arguments', async () => {
@@ -106,23 +110,26 @@ describe('CLI module', () => {
 
   it('should generate json final file from separated files', async () => {
     const result = await sh(
-      `${bin} -d examples/eventDriven/asyncApiConfig.js examples/eventDriven/src/modules/**/*.yml -o examples/eventDriven/src/customSpec.json`
+      `${bin} -d examples/eventDriven/asyncApiConfig.js examples/eventDriven/src/modules/**/*.yml -o ${join(out, 'customSpec.json')}`
     );
 
     expect(result.stdout).toMatchSnapshot();
+    expect(statSync(join(out, 'customSpec.json')).size).toBeGreaterThan(0);
   });
 
   it('should generate yml final file from separated files', async () => {
     const result = await sh(
-      `${bin} -d examples/eventDriven/asyncApiConfig.js examples/eventDriven/src/modules/**/*.yml -o examples/eventDriven/src/customSpec.yml`
+      `${bin} -d examples/eventDriven/asyncApiConfig.js examples/eventDriven/src/modules/**/*.yml -o ${join(out, 'customSpec.yml')}`
     );
 
     expect(result.stdout).toMatchSnapshot();
+    expect(statSync(join(out, 'customSpec.yml')).size).toBeGreaterThan(0);
   });
 
   afterAll(() => {
     unlinkSync(`${dir}/swagger.json`);
     unlinkSync(`${dir}/customSpec.json`);
     unlinkSync(`${dir}/customSpec.yaml`);
+    rmSync(out, { recursive: true, force: true });
   });
 });
