@@ -108,12 +108,12 @@ describe('Specification module', () => {
 
       expect(errMsg).toEqual(
         `Error: Error in ${path.resolve(__dirname, './files/v2/wrong_syntax.yaml')} :` +
-          ' YAMLParseError: Could not resolve tag: !!!title: at line 2, column 13:' +
+          ' YAMLParseError: Implicit keys need to be on a single line at line 2, column 13:' +
           ' !!!title: Hello World' +
           ' ^' +
-          ' YAMLParseError: Implicit keys need to be on a single line at line 2, column 23:' +
-          ' !!!title: Hello World' +
-          ' ^'
+          ' YAMLParseError: Could not resolve tag: !!!title: at line 2, column 3:' +
+          ' info: !!!title: Hello World' +
+          ' ^^^^^^^^^'
       );
     });
 
@@ -139,7 +139,7 @@ describe('Specification module', () => {
           ' ^' +
           ' YAMLParseError: Implicit map keys need to be followed by map values at line 3, column 3:' +
           ' - foo bar' +
-          ' ^'
+          ' ^^^'
       );
     });
 
@@ -166,7 +166,7 @@ describe('Specification module', () => {
           ' ^' +
           ' Imbedded within: ``` /invalid_yaml: - foo bar ```' +
           ' YAMLParseError: Implicit map keys need to be followed by map values at line 3, column 3:' +
-          ' - foo bar ^' +
+          ' - foo bar ^^^' +
           ' Imbedded within: ``` /invalid_yaml: - foo bar ```'
       );
     });

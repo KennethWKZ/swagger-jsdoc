@@ -175,13 +175,24 @@ const parseYamlDocument = (yamlDocsAnchors, yamlDocsErrors, yamlDocsReady, annot
     filePath,
     srcAnnotation: annotation
   });
-  const anchors = parsed.anchors.getNames();
+  // yaml 2 has no document-level anchor list, and an alias to another document's anchor is no parse error, so walk the nodes for both.
+  const anchors = [];
+  const aliases = [];
+  YAML.visit(parsed, {
+    Node(_, node) {
+      if (node.anchor) anchors.push(node.anchor);
+    },
+    Alias(_, node) {
+      aliases.push(node.source);
+    }
+  });
+  parsed.missingAliases = [...new Set(aliases.filter((alias) => !anchors.includes(alias)))];
 
   if (anchors.length) {
     for (const anchor of anchors) {
       yamlDocsAnchors.set(anchor, parsed);
     }
-  } else if (parsed.errors && parsed.errors.length) {
+  } else if ((parsed.errors && parsed.errors.length) || parsed.missingAliases.length) {
     // console.log(filePath, parsed.errors);
     // Attach the relevent yaml section to the error for verbose logging
     parsed.errors.forEach((err) => {
@@ -230,39 +241,28 @@ const build = async (options) => {
 
   if (yamlDocsErrors.length) {
     for (const docWithErr of yamlDocsErrors) {
-      const errsToDelete = [];
-
       const anchorAnnotation = [];
-      docWithErr.errors.forEach((error, index) => {
-        if (error.name !== 'YAMLParseError') return;
+      const unresolved = [];
+      for (const alias of docWithErr.missingAliases) {
+        const anchor = yamlDocsAnchors.get(alias);
+        if (anchor) {
+          anchorAnnotation.push(anchor.toString());
+        } else {
+          unresolved.push(alias);
+        }
+      }
 
-        // This should either be a smart regex or ideally a YAML library method using the error.range.
-        // The following works with both pretty and not pretty errors.
-        const refErr = error.message
-          .split('Aliased anchor not found: ')
-          .filter((a) => a)
-          .join('')
-          .split(' at line')[0];
-
-        const anchor = yamlDocsAnchors.get(refErr);
-        if (!anchor) return;
-
-        anchorAnnotation.push(anchor.toString());
-        errsToDelete.push(index);
-      });
-
-      const originalString = docWithErr.srcAnnotation;
-      const newDocument = `${anchorAnnotation.join('\n')}\n${originalString}`;
-
-      const readyDocument = YAML.parseDocument(newDocument);
-      yamlDocsReady.push(readyDocument);
-
-      // reverse sort the deletion array so we always delete from the end
-      errsToDelete.sort((a, b) => b - a);
-
-      // Cleanup solved errors in order to allow for parser to pass through.
-      for (const errIndex of errsToDelete) {
-        docWithErr.errors.splice(errIndex, 1);
+      // A document that only lacked anchors defined elsewhere is rebuilt with them in front; one with its own errors stays out.
+      if (!docWithErr.errors.length && !unresolved.length) {
+        const originalString = docWithErr.srcAnnotation;
+        const newDocument = `${anchorAnnotation.join('\n')}\n${originalString}`;
+        yamlDocsReady.push(YAML.parseDocument(newDocument));
+      }
+      for (const alias of unresolved) {
+        const error = new Error(`Aliased anchor not found: ${alias}`);
+        error.name = 'YAMLReferenceError';
+        error.annotation = docWithErr.srcAnnotation;
+        docWithErr.errors.push(error);
       }
     }
 

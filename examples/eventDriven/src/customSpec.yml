@@ -1,17 +1,10 @@
 info:
   title: User Event API
   version: 1.0.0
-  description: " User Event API Specification"
+  description: ' User Event API Specification'
 asyncapi: 2.0.0
 components:
   messages:
-    UserSignedUp:
-      payload:
-        type: object
-        properties:
-          id:
-            type: string
-            description: Id of the user
     UserSignedIn:
       payload:
         type: object
@@ -19,13 +12,20 @@ components:
           id:
             type: string
             description: Id of the user
+    UserSignedUp:
+      payload:
+        type: object
+        properties:
+          id:
+            type: string
+            description: Id of the user
 channels:
-  user/signedup:
-    subscribe:
-      message:
-        $ref: "#/components/messages/UserSignedUp"
   user/signedin:
     subscribe:
       message:
-        $ref: "#/components/messages/UserSignedIn"
+        $ref: '#/components/messages/UserSignedIn'
+  user/signedup:
+    subscribe:
+      message:
+        $ref: '#/components/messages/UserSignedUp'
 tags: []

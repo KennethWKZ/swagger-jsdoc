@@ -40,7 +40,7 @@ Expected property name or '}' in JSON at position 18
 
 exports[`CLI module > should reject definition file with invalid YAML syntax 1`] = `
 "Error while loading definition file 'test/files/v2/wrong_syntax.yaml':
-Could not resolve tag: !!!title: at line 2, column 13:
+Implicit keys need to be on a single line at line 2, column 13:
 
   !!!title: Hello World
             ^
@@ -63,7 +63,7 @@ YAMLParseError: Implicit map keys need to be followed by map values at line 3, c
 
        - foo
   bar
-  ^
+  ^^^
 
 "
 `;

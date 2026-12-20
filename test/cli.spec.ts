@@ -93,7 +93,8 @@ describe('CLI module', () => {
 
   it('should reject definition file with invalid JSON syntax', async () => {
     const result = await sh(`${bin} -d test/files/v2/wrong_syntax.json`);
-    expect(result.stdout).toMatchSnapshot();
+    // Node 22 and later add the line and column to a JSON syntax error; the snapshot holds the part every supported Node prints.
+    expect(result.stdout.replace(/ \(line \d+ column \d+\)/, '')).toMatchSnapshot();
   });
 
   it('should report YAML documents with errors', async () => {

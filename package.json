@@ -1,5 +1,5 @@
 {
-  "name": "@deadendjs/swagger-jsdoc",
+  "name": "@kennethwkz/swagger-jsdoc",
   "description": "Generates swagger doc based on JSDoc",
   "private": false,
   "version": "8.2.0",
@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test:unit": "vitest run",
     "test": "npm run lint && npm run test:unit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "deploy": "np"
   },
   "main": "index.js",
   "types": "index.d.ts",
@@ -21,8 +22,8 @@
   "dependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",
     "commander": "^14.0.0",
-    "glob": "^12.0.0",
-    "yaml": "2.0.0-4"
+    "glob": "^15.0.9",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -33,6 +34,7 @@
     "globals": "^17.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
+    "np": "^12.1.1",
     "prettier": "^3.5.3",
     "supertest": "^7.1.1",
     "ts-node": "^10.9.2",
@@ -40,10 +42,13 @@
     "vitest": "^4.0.0"
   },
   "license": "MIT",
-  "homepage": "https://github.com/deadendjs/swagger-jsdoc",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/kennethwkz/swagger-jsdoc",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deadendjs/swagger-jsdoc.git"
+    "url": "git+https://github.com/kennethwkz/swagger-jsdoc.git"
   },
   "keywords": [
     "swagger",
@@ -52,7 +57,7 @@
   ],
   "author": "https://github.com/deadendjs/swagger-jsdoc/graphs/contributors",
   "bugs": {
-    "url": "https://github.com/deadendjs/swagger-jsdoc/issues"
+    "url": "https://github.com/kennethwkz/swagger-jsdoc/issues"
   },
   "lint-staged": {
     "*.{js,json,md,yml,yaml}": [
