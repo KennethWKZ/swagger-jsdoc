@@ -44,10 +44,10 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/kennethwkz/swagger-jsdoc",
+  "homepage": "https://github.com/KennethWKZ/swagger-jsdoc",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kennethwkz/swagger-jsdoc.git"
+    "url": "git+https://github.com/KennethWKZ/swagger-jsdoc.git"
   },
   "keywords": [
     "swagger",
@@ -56,7 +56,7 @@
   ],
   "author": "https://github.com/deadendjs/swagger-jsdoc/graphs/contributors",
   "bugs": {
-    "url": "https://github.com/kennethwkz/swagger-jsdoc/issues"
+    "url": "https://github.com/KennethWKZ/swagger-jsdoc/issues"
   },
   "lint-staged": {
     "*.{js,json,md,yml,yaml}": [
